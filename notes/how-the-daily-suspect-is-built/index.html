@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How The Daily Suspect is built: Cloudflare Workers, D1 and a small AI — Alpine Fairways Notes</title>
+  <meta name="description" content="The stack and design decisions behind The Daily Suspect: Astro on Cloudflare Workers, D1, a cost-capped AI answerer and a Wikidata puzzle pipeline.">
+  <link rel="canonical" href="https://alpinefairways.ca/notes/how-the-daily-suspect-is-built/">
+  <meta property="og:title" content="How The Daily Suspect is built">
+  <meta property="og:description" content="The stack, the cost and abuse limits, and the trade-offs behind a game where an AI answers every question.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://alpinefairways.ca/notes/how-the-daily-suspect-is-built/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Jost:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <!-- site-header:start -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="28" height="28">Alpine Fairways</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/ventures/">Ventures</a>
+        <a href="/notes/" aria-current="true">Notes</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <!-- site-header:end -->
+
+  <main id="main" class="wrap">
+    <article>
+      <header class="page-header">
+        <p class="kicker"><a href="/notes/">Notes</a> · The Daily Suspect</p>
+        <h1>How The Daily Suspect is built</h1>
+        <p class="meta">November 28, 2026 · Matthew Hickey</p>
+      </header>
+
+      <div class="prose">
+        <p><a href="/the-daily-suspect.html">The Daily Suspect</a> is a small game with an unusual cost profile. Most browser games cost almost nothing to serve. Here, every typed question can trigger a paid AI call, so cost control had to be part of the design from the start. This is how it fits together.</p>
+        <h2>The stack</h2>
+        <p>The site is <a href="https://astro.build">Astro</a> with a Preact island for the game itself, written in TypeScript. It runs as a Cloudflare Worker, with Cloudflare D1 (SQLite) as the database and static assets served from the edge. There is no separate server. A single Worker handles page rendering, the JSON API and the scheduled jobs that prepare future cases.</p>
+        <p>The look is a pixel-art style with two self-hosted fonts and sprites drawn as inline SVG rectangles. Motion is stepped, frame by frame, rather than tweened, and sound is generated in the browser, so the game ships no audio files.</p>
+        <h2>State lives on the server</h2>
+        <p>The game keeps no state that a player can reset. The server holds each game against an anonymous session, so clearing browser storage doesn't give you a fresh twenty questions. A session starts only after a Cloudflare Turnstile check, and is stored as a signed, HttpOnly cookie that expires shortly after the case closes. We accepted that a player who clears cookies may be able to start a new session, because that is bounded by Turnstile and by a limit of five new sessions per network a day.</p>
+        <p>Streaks and archive marks are the exception. They live in the browser's local storage, because they are a convenience for the player, not something the game depends on.</p>
+        <h2>An AI that doesn't know the answer</h2>
+        <p>The answering model is Claude Haiku 5.5, called through a thin interface so another provider can be swapped in. It receives a fact sheet and one question, and nothing else. It does not know the person's name. The sheet is checked before it is saved: any fact containing the name, an alias, or a part of the name is dropped.</p>
+        <p>The reply is constrained to a schema with one field and five allowed values. Anything else is discarded and treated as "can't tell". The question itself is passed inside a delimited block, with angle brackets neutralised, so a player can't close the block and write their own instructions. The repo has a test suite of prompt-injection attempts to check that only fixed labels come out.</p>
+        <h2>Cost and abuse limits</h2>
+        <p>Each call's cost is recorded in a ledger table from the token counts the provider returns. Daily and monthly budgets are set in config, and the game stops calling the model when one is reached. At the limit, the game keeps working: cached and pre-answered questions are still answered, and anything else gets a plain "the witness is unavailable" notice that costs the player nothing.</p>
+        <p>Other limits sit in front of the model:</p>
+        <ul>
+          <li>A hard ceiling of 30 model calls per game.</li>
+          <li>A per-network limit of 60 requests an hour and 5 new games a day. Networks are tracked by a keyed hash of the IP address that changes each day, and the counters are deleted within two days.</li>
+          <li>A burst limit using Cloudflare's rate limiting.</li>
+          <li>A circuit breaker that stops calling a provider after repeated failures or answers slower than four seconds.</li>
+        </ul>
+        <p>Caching does most of the work. Every question is normalised (lowercase, punctuation stripped, filler words and the opening helper verb dropped) and its answer stored per case. About 110 common topics are pre-answered when a case is built. Once a question has been answered for a case, it is free for everyone after that.</p>
+        <h2>The puzzle pipeline</h2>
+        <p>Cases are prepared automatically. Scheduled jobs pick candidates from Wikidata, using the number of Wikipedia language editions as a fame signal, apply fairness rules (adults only, no repeats within a year, a spread of fields), build the fact sheet from an allowlist of properties, and pre-answer the common questions. Cases are queued two weeks ahead. Each Monday an email preview of the upcoming cases goes to the operator, who can veto any of them. About a day before a case opens, the person's data is read again, and a change such as a new date of death rebuilds the case or removes it.</p>
+        <p>The fact sheets are written by templates from Wikidata, not by a model, so they can't invent anything.</p>
+        <h2>Deploying</h2>
+        <p>Every merge to <code>main</code> that passes checks is deployed. GitHub Actions runs type checks, unit tests, a build and a launch check, applies any new database migrations and deploys the Worker with a dated version tag. Migrations have to work with the code already live, because they run a minute before the new Worker does.</p>
+        <h2>What we would do differently</h2>
+        <p>Two things were harder than expected. First, small models are good at reading a fact sheet and bad at comparing numbers, so date and number comparisons are now done by the server. Second, matching repeated questions is fiddly: "Is he retired?" and "Has she retired?" should be one question, but "Was he married?" and "Is he married?" should not. The normaliser started simple and had to be widened after the first players tried the game.</p>
+        <p>If we started again we would build the accuracy test earlier, since it shaped several decisions. The <a href="/notes/how-the-daily-suspect-keeps-its-answers-honest/">next note</a> covers that test and what it found.</p>
+      </div>
+    </article>
+  </main>
+
+  <!-- site-footer:start -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="footer-cols">
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/ventures/">Ventures</a></li>
+            <li><a href="/notes/">Notes</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ventures</h2>
+          <ul>
+            <li><a href="/game-night-trivia.html">Game Night Trivia</a></li>
+            <li><a href="/proper-drop.html">Proper Drop</a></li>
+            <li><a href="/the-daily-suspect.html">The Daily Suspect</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-legal">&copy; 2026 Alpine Fairways Holdings Inc. &middot; St. John&rsquo;s, Newfoundland &amp; Labrador</p>
+    </div>
+  </footer>
+  <!-- site-footer:end -->
+</body>
+</html>

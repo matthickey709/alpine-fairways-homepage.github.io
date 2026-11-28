@@ -58,6 +58,7 @@ FOOTER = """<footer class="site-footer">
           <ul>
             <li><a href="/game-night-trivia.html">Game Night Trivia</a></li>
             <li><a href="/proper-drop.html">Proper Drop</a></li>
+            <li><a href="/the-daily-suspect.html">The Daily Suspect</a></li>
           </ul>
         </div>
         <div>
@@ -88,7 +89,7 @@ def url_path(page: pathlib.Path) -> str:
 
 def section_of(path: str) -> str | None:
     """Which top-level nav item a page belongs to."""
-    if path in ("/game-night-trivia.html", "/proper-drop.html"):
+    if path in ("/game-night-trivia.html", "/proper-drop.html", "/the-daily-suspect.html"):
         return "/ventures/"
     for href, _ in NAV:
         if path.startswith(href):
