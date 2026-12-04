@@ -73,6 +73,10 @@ FOOTER = """<footer class="site-footer">
     </div>
   </footer>"""
 
+# AdSense site verification. Goes right after the viewport meta on every page.
+ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-6194876684393813">'
+VIEWPORT_RE = re.compile(r'^([ \t]*)(<meta name="viewport"[^>]*>)\n', re.M)
+
 HEADER_RE = re.compile(r"(<!-- site-header:start -->).*?(<!-- site-header:end -->)", re.S)
 FOOTER_RE = re.compile(r"(<!-- site-footer:start -->).*?(<!-- site-footer:end -->)", re.S)
 CANON_RE = re.compile(r'<link rel="canonical" href="([^"]+)">')
@@ -119,10 +123,16 @@ def main() -> None:
         if any(part.startswith((".", "_")) for part in rel.parts):
             continue
         text = page.read_text(encoding="utf-8")
-        if "<!-- site-header:start -->" not in text:
+        new = text
+        if ADSENSE_META not in new:
+            new = VIEWPORT_RE.sub(lambda m: f"{m[1]}{m[2]}\n{m[1]}{ADSENSE_META}\n", new, count=1)
+        if "<!-- site-header:start -->" not in new:
+            if new != text:
+                page.write_text(new, encoding="utf-8")
+                print(f"stamped {rel}")
             continue
         path = url_path(page)
-        new = HEADER_RE.sub(lambda m: f"{m[1]}\n  {render_header(path)}\n  {m[2]}", text)
+        new = HEADER_RE.sub(lambda m: f"{m[1]}\n  {render_header(path)}\n  {m[2]}", new)
         new = FOOTER_RE.sub(lambda m: f"{m[1]}\n  {footer}\n  {m[2]}", new)
         if new != text:
             page.write_text(new, encoding="utf-8")
