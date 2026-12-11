@@ -72,7 +72,8 @@ FOOTER = """<footer class="site-footer">
       </div>
       <p class="footer-legal">&copy; {year} Alpine Fairways Holdings Inc. &middot; St. John&rsquo;s, Newfoundland &amp; Labrador</p>
     </div>
-  </footer>"""
+  </footer>
+  <script src="/assets/site.js" defer></script>"""
 
 # AdSense site verification. Goes right after the viewport meta on every page.
 ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-6194876684393813">'
