@@ -11,7 +11,7 @@ Edit HEADER / FOOTER below, then run from the repo root:
 
     python3 _tools/stamp.py
 
-sitemap.xml lists every stamped page that has a <link rel="canonical">.
+sitemap.xml lists every stamped page that has a <link rel="canonical">, dated by its last commit.
 (This folder starts with "_", so GitHub Pages does not publish it.)
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime
 import pathlib
 import re
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://alpinefairways.ca"
@@ -114,6 +115,22 @@ def render_header(path: str) -> str:
     return HEADER.format(links="\n".join(links))
 
 
+def last_changed(page: pathlib.Path) -> str:
+    """The date the page last changed: its last commit, or today if it has uncommitted edits.
+
+    Search engines use <lastmod> to judge how a site is kept up, so it should be the page's
+    real date, not the date this script ran.
+    """
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    rel = page.relative_to(ROOT).as_posix()
+    dirty = git("status", "--porcelain", "--", rel).stdout.strip()
+    date = git("log", "-1", "--format=%cs", "--", rel).stdout.strip()
+    if dirty or not date:
+        return datetime.date.today().isoformat()
+    return date
+
+
 def main() -> None:
     year = datetime.date.today().year
     footer = FOOTER.replace("{year}", str(year))
@@ -139,13 +156,12 @@ def main() -> None:
             print(f"stamped {rel}")
         canon = CANON_RE.search(new)
         if canon:
-            urls.append(canon[1])
+            urls.append((canon[1], last_changed(page)))
 
-    today = datetime.date.today().isoformat()
-    def key(u: str) -> tuple:
-        return (u != f"{SITE}/", u)
+    def key(entry: tuple) -> tuple:
+        return (entry[0] != f"{SITE}/", entry[0])
     body = "\n".join(
-        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{today}</lastmod>\n  </url>" for u in sorted(urls, key=key)
+        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in sorted(urls, key=key)
     )
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
