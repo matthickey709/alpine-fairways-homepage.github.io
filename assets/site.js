@@ -36,30 +36,11 @@
     for (var q = 0; q < reveals.length; q++) reveals[q].classList.add('is-in', 'no-anim');
   }
 
-  /* ---- Word-by-word statement ---- */
-  var words = document.querySelector('[data-words]');
-  if (words && !reduce) {
-    var list = words.textContent.trim().split(/\s+/);
-    words.setAttribute('aria-label', words.textContent.trim());
-    words.textContent = '';
-    words.style.setProperty('--n', list.length);
-    list.forEach(function (w, i) {
-      var s = document.createElement('span');
-      s.className = 'w';
-      s.setAttribute('aria-hidden', 'true');
-      s.style.setProperty('--i', i);
-      s.textContent = w;
-      words.appendChild(s);
-      if (i < list.length - 1) words.appendChild(document.createTextNode(' '));
-    });
-  }
-
   /* ---- Scroll-linked scenes ---- */
   var scenes = [];
   document.querySelectorAll('[data-scene]').forEach(function (el) {
     scenes.push({ el: el, start: 0.92, end: 0.18, kind: el.className });
   });
-  if (words && !reduce) scenes.push({ el: words, start: 0.88, end: 0.32, kind: 'words' });
 
   var visible = new Set();
   if ('IntersectionObserver' in window) {

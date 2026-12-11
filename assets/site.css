@@ -307,22 +307,6 @@ a:hover { color: var(--club-navy); }
   box-shadow: 0 -30px 60px rgba(11, 16, 48, 0.25);
 }
 
-/* ---------- Statement ---------- */
-.statement {
-  max-width: var(--page); margin: 0 auto;
-  padding: clamp(96px, 16vh, 180px) var(--gutter) clamp(72px, 12vh, 140px);
-}
-.statement .eyebrow { margin-bottom: 28px; }
-.statement__text {
-  font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(30px, 4.6vw, 60px); line-height: 1.16; letter-spacing: -0.02em;
-  color: var(--club-navy); max-width: 22ch;
-}
-.statement__text .w {
-  opacity: clamp(0.14, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1);
-  transition: opacity 120ms linear;
-}
-
 /* ---------- Section heads ---------- */
 .section-head { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
 .section-head .eyebrow { margin-bottom: 18px; }
@@ -333,7 +317,7 @@ a:hover { color: var(--club-navy); }
 .section-head--row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 
 /* ---------- Ventures / chapters ---------- */
-.ventures { padding: clamp(24px, 4vh, 40px) 0 clamp(64px, 10vh, 120px); }
+.ventures { padding: clamp(80px, 14vh, 150px) 0 clamp(64px, 10vh, 120px); }
 .ventures .section-head { margin-bottom: clamp(48px, 8vh, 96px); }
 .chapter {
   max-width: var(--page); margin: 0 auto; padding: clamp(40px, 7vh, 80px) var(--gutter);
