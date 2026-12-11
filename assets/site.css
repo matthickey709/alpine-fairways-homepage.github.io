@@ -421,38 +421,37 @@ a:hover { color: var(--club-navy); }
   transition: opacity 0s 240ms, transform 240ms steps(3, end) 240ms;
 }
 
-/* Proper Drop: a pint that pours and settles */
+/* Proper Drop: its own nonic glass (pintGlass.js), filled to the score like PintMark.
+   It pours tan, then settles to stout from the bottom up under a fixed 3.2-unit head. */
 .scene--pint {
-  --fill: clamp(0, calc(var(--p) / 0.5), 1);
-  --settle: clamp(0, calc((var(--p) - 0.45) / 0.45), 1);
+  --score: clamp(0, calc(var(--p) / 0.75), 1);          /* 0 to 8.6 */
+  --level: calc(var(--score) * 0.86);                    /* glass fills to the score */
+  --settle: clamp(0, calc((var(--p) - 0.4) / 0.5), 1);
   background:
-    radial-gradient(60% 55% at 38% 45%, rgba(194, 85, 74, 0.16) 0%, rgba(18, 14, 12, 0) 70%),
+    radial-gradient(60% 55% at 38% 45%, rgba(194, 85, 74, 0.12) 0%, rgba(18, 14, 12, 0) 70%),
     radial-gradient(120% 90% at 50% 0%, #2A211C 0%, #120E0C 75%);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
-  gap: 4%; padding: 6% 8% 6% 6%;
+  gap: 6%; padding: 7% 8% 7% 10%;
   color: #F3ECDD;
 }
-.pint { width: 100%; max-height: 100%; overflow: visible; }
-.pint__glass { fill: none; stroke: rgba(243, 236, 221, 0.55); stroke-width: 2.5; stroke-linejoin: round; }
-.pint__base { fill: rgba(243, 236, 221, 0.08); stroke: rgba(243, 236, 221, 0.45); stroke-width: 2; }
-.pint__shine { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 4; stroke-linecap: round; }
-.pint__surge, .pint__stout { transform-box: view-box; transform-origin: 50% 300px; }
-.pint__surge { transform: scaleY(var(--fill)); }
-.pint__stout { transform: scaleY(calc(var(--fill) * var(--settle) * 0.86)); }
-#pint-bubbles circle { fill: rgba(243, 236, 221, 0.3); }
-.pint__bubblewrap { /* bubbles ride just under the rising surface, then fade as it settles */
-  transform: translateY(calc((1 - var(--fill)) * 282px));
-  opacity: calc(var(--fill) * (1 - var(--settle)));
+.pint { width: 100%; max-width: 230px; max-height: 100%; justify-self: center; overflow: visible; }
+.pint__fill { fill: rgba(243, 236, 221, 0.04); }
+.pint__rim { fill: none; stroke: rgba(243, 236, 221, 0.42); stroke-width: 0.3; stroke-linejoin: round; }
+.pint__head { fill: #E6D5AE; transform: translateY(calc(27.4px - var(--level) * 26px)); opacity: clamp(0, calc(var(--p) * 30), 1); }
+.pint__surge { transform: translateY(calc(30.6px - var(--level) * 26px)); }
+.pint__stout { transform: translateY(calc(30.6px - var(--level) * var(--settle) * 26px)); }
+#pint-bubbles circle { fill: rgba(243, 236, 221, 0.32); }
+.pint__bubblewrap { /* bubbles ride just under the surface, then fade as it settles */
+  transform: translateY(calc(30.6px - var(--level) * 26px));
+  opacity: calc(clamp(0, var(--p) * 20, 1) * (1 - var(--settle)));
 }
 .pint__bubbles { animation: cascade 2.6s linear infinite; }
-@keyframes cascade { from { transform: translateY(-24px); } to { transform: translateY(0); } }
-.pint__head { transform: translateY(calc(300px - var(--fill) * 282px)); }
-.pint__head rect:first-child { transform: scaleY(calc(0.12 + var(--settle) * 0.88)); transform-box: fill-box; transform-origin: top; }
+@keyframes cascade { from { transform: translateY(-2.4px); } to { transform: translateY(0); } }
 .pd-card { min-width: 0; }
 .pd-label { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(243, 236, 221, 0.6); }
-.pd-score { font-family: 'Besley', var(--font-display); font-size: clamp(48px, 6.2vw, 84px); line-height: 1; letter-spacing: -0.03em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
-.pd-score small { font-size: 0.32em; letter-spacing: 0; color: rgba(243, 236, 221, 0.55); margin-left: 4px; }
-.pd-word { font-family: var(--font-display); font-style: italic; font-size: clamp(18px, 2vw, 24px); color: #E6D5AE; margin-bottom: 22px; min-height: 1.4em; }
+.pd-score { font-family: 'Besley', var(--font-display); font-weight: 700; font-size: clamp(56px, 6.4vw, 84px); line-height: 0.95; margin: 10px 0 0; font-variant-numeric: lining-nums tabular-nums; color: #F3ECDD; }
+.pd-outof { font-family: var(--font-sans); font-size: 14px; color: rgba(243, 236, 221, 0.6); margin-top: 6px; }
+.pd-word { font-family: 'Besley', var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(18px, 2vw, 22px); line-height: 1.2; color: #E6D5AE; margin: 10px 0 22px; min-height: 1.2em; }
 .pd-bars { display: grid; gap: 10px; }
 .pd-bars div { display: grid; gap: 5px; }
 .pd-bars dt { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(243, 236, 221, 0.62); }

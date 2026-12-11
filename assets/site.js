@@ -102,7 +102,7 @@
       var tags = s.tags || (s.tags = el.querySelector('[data-tags]'));
       if (tags) tags.textContent = 20 - spent;
     } else if (el.classList.contains('scene--pint')) {
-      var score = 8.6 * clamp(p / 0.9, 0, 1);
+      var score = 8.6 * clamp(p / 0.75, 0, 1); // same curve as --score in site.css
       var num = s.num || (s.num = el.querySelector('[data-score]'));
       var word = s.word || (s.word = el.querySelector('[data-word]'));
       num.textContent = score.toFixed(1);
