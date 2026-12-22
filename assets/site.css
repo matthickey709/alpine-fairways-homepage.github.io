@@ -490,6 +490,9 @@ a:hover { color: var(--club-navy); }
   transition: opacity 300ms var(--ease-out), transform 700ms var(--ease-expo);
 }
 .js .tb.is-open .tb__clue { opacity: 1; transform: none; }
+.tb .tb__answer { display: none; } /* shown on the staged homepage (home.css) */
+.hero__dawn, .hero__day, .hero__land, .closer__land, .world__desk, .world__pour { display: none; }
+.pint-slot { display: contents; }
 
 /* ---------- Notes on home ---------- */
 .notes-home { padding: clamp(64px, 10vh, 120px) 0 clamp(96px, 14vh, 160px); }

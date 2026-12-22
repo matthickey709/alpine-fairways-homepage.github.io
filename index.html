@@ -18,6 +18,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Jost:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500&family=Besley:ital,wght@0,700;1,500&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%3F%27%E2%80%99%2F%3A.%2C-%20" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script>
+    // Staged homepage (home.js) where the browser can run it; the plain layout everywhere else, or if it fails to start.
+    if ('WebGL2RenderingContext' in window && matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)').matches) {
+      document.documentElement.classList.add('staged');
+      setTimeout(function () { if (!document.documentElement.hasAttribute('data-stage')) document.documentElement.classList.remove('staged'); }, 6000);
+    }
+  </script>
+  <script src="/assets/home.js" defer onerror="document.documentElement.classList.remove('staged')"></script>
 </head>
 <body class="home">
   <!-- site-header:start -->
@@ -87,6 +96,9 @@
           <path d="M1359 322 1362 321 1366 321 1369 321 1373 322 1377 323 1381 324 1386 327 1392 330 1398 334 1403 339 1408 344 1411 349 1414 354 1416 360 1417 365 1418 369 1417 373 1416 377 1415 380 1413 382 1411 384 1408 386 1404 387 1399 389 1392 390 1387 390 1382 390 1377 390 1374 389 1370 387 1367 386 1364 384 1361 382 1358 380 1356 377 1353 373 1350 369 1348 365 1346 361 1345 357 1344 353 1343 349 1343 345 1344 341 1344 337 1346 333 1347 330 1349 328 1351 326 1354 324 1357 323Z" pathLength="1"/>
         </g>
       </svg>
+      <div class="hero__dawn" aria-hidden="true"></div>
+      <div class="hero__day" aria-hidden="true"></div>
+      <canvas class="hero__land" aria-hidden="true"></canvas>
       <div class="hero__inner">
         <p class="hero__kicker">St. John's · Newfoundland &amp; Labrador</p>
         <h1 class="hero__title" id="hero-title">
@@ -104,12 +116,14 @@
     <div class="sheet">
 
       <section class="ventures" id="ventures" aria-labelledby="ventures-title">
+        <div class="theatre"><div class="theatre__view">
         <header class="section-head" data-reveal>
           <p class="eyebrow">Ventures</p>
           <h2 id="ventures-title">What we make</h2>
         </header>
 
-        <article class="chapter">
+        <article class="chapter chapter--suspect">
+          <canvas class="world__desk" aria-hidden="true"></canvas>
           <div class="chapter__text">
             <p class="chapter__no" data-reveal><span>No. 01</span> Daily game</p>
             <h3 data-reveal style="--d:1">The Daily Suspect</h3>
@@ -146,7 +160,8 @@
           </div>
         </article>
 
-        <article class="chapter chapter--flip">
+        <article class="chapter chapter--flip chapter--pint">
+          <canvas class="world__pour" aria-hidden="true"></canvas>
           <div class="chapter__text">
             <p class="chapter__no" data-reveal><span>No. 02</span> Web app</p>
             <h3 data-reveal style="--d:1">Proper Drop</h3>
@@ -158,7 +173,7 @@
           </div>
 
           <div class="scene scene--pint" data-scene role="img" aria-label="A pint of Guinness pours, settles from tan to black under a cream head, and scores 8.6 out of 10.">
-            <svg class="pint" viewBox="0 0 20 32" aria-hidden="true" focusable="false">
+            <div class="pint-slot"><svg class="pint" viewBox="0 0 20 32" aria-hidden="true" focusable="false">
               <!-- Proper Drop's nonic glass (pintGlass.js): filled to the score, head on top. -->
               <defs>
                 <clipPath id="pint-clip"><path d="M2.5 1H17.5L17.3 4.2Q18.7 6.2 17.4 8.4L15 31H5L2.6 8.4Q1.3 6.2 2.7 4.2Z"/></clipPath>
@@ -182,7 +197,7 @@
                 <rect class="pint__head" x="0" y="0" width="20" height="3.2"/>
               </g>
               <path class="pint__rim" d="M2.5 1H17.5L17.3 4.2Q18.7 6.2 17.4 8.4L15 31H5L2.6 8.4Q1.3 6.2 2.7 4.2Z"/>
-            </svg>
+            </svg></div>
             <div class="pd-card">
               <p class="pd-label">Rating</p>
               <p class="pd-score" data-score>8.6</p>
@@ -198,7 +213,7 @@
           </div>
         </article>
 
-        <article class="chapter">
+        <article class="chapter chapter--trivia">
           <div class="chapter__text">
             <p class="chapter__no" data-reveal><span>No. 03</span> Party game</p>
             <h3 data-reveal style="--d:1">Game Night Trivia</h3>
@@ -209,7 +224,7 @@
             </div>
           </div>
 
-          <div class="scene scene--trivia" data-scene role="img" aria-label="A trivia board of five categories turns over tile by tile, then one clue opens: in 1901 Marconi received the first transatlantic wireless signal on this St. John's landmark.">
+          <div class="scene scene--trivia" data-scene role="img" aria-label="A trivia board of five categories turns over tile by tile, then one clue opens: in 1901 Marconi received the first transatlantic wireless signal on this St. John's landmark. The answer: what is Signal Hill?">
             <div class="tb">
               <div class="tb__col"><div class="tb__cat" style="--i:0">The Rock</div><div class="tb__cell" style="--i:1">200</div><div class="tb__cell" style="--i:2">400</div><div class="tb__cell" style="--i:3" data-pick>600</div><div class="tb__cell" style="--i:4">800</div></div>
               <div class="tb__col"><div class="tb__cat" style="--i:1">Movies</div><div class="tb__cell" style="--i:2">200</div><div class="tb__cell" style="--i:3">400</div><div class="tb__cell" style="--i:4">600</div><div class="tb__cell" style="--i:5">800</div></div>
@@ -220,9 +235,14 @@
                 <p class="tb__clue-meta">The Rock · 600</p>
                 <p class="tb__clue-text">In 1901, Marconi received the first transatlantic wireless signal on this St.&nbsp;John's landmark.</p>
               </div>
+              <div class="tb__clue tb__answer">
+                <p class="tb__clue-meta">The Rock · 600</p>
+                <p class="tb__clue-text">What is Signal Hill?</p>
+              </div>
             </div>
           </div>
         </article>
+        </div></div>
       </section>
 
       <section class="notes-home" aria-labelledby="latest-notes">
@@ -267,6 +287,7 @@
     </div>
 
     <section class="closer" aria-labelledby="contact">
+      <canvas class="closer__land" aria-hidden="true"></canvas>
       <div class="closer__inner" data-reveal>
         <p class="eyebrow eyebrow--light">Contact</p>
         <h2 id="contact">Get in touch</h2>
