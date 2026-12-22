@@ -1,0 +1,207 @@
+/* Homepage, staged: everything here applies only while home.js runs the page (html.staged).
+   Without it the page uses the plain layout in site.css. */
+
+/* ---------- Hero: sky, then the name, then the land in front of it ---------- */
+.staged .hero {
+  height: 100vh;
+  background:
+    radial-gradient(70% 34% at 34% 70%, rgba(214, 160, 92, 0.42) 0%, rgba(150, 110, 110, 0.18) 45%, rgba(27, 39, 92, 0) 100%),
+    linear-gradient(180deg, var(--navy-950) 0%, #161F50 34%, #33396F 68%, #373A67 100%);
+}
+.staged .hero__topo { display: none; }
+.staged .hero::after { display: none; } /* blended grain over live graphics costs frames */
+.staged .hero__dawn, .staged .hero__day { display: block; position: absolute; inset: 0; opacity: 0; }
+.staged .hero__dawn { background: linear-gradient(180deg, #2A2A5E 0%, #6E4A72 30%, #D98A62 62%, #F0BE85 78%); }
+.staged .hero__day {
+  background: linear-gradient(180deg, #EFE3CB 0%, var(--warm-cream) 60%);
+}
+.staged .hero__day::after { content: ""; position: absolute; inset: 0; background: var(--warm-cream); opacity: var(--gone, 0); }
+.staged .hero__land { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
+.staged .hero__inner {
+  position: static; transform: none; opacity: 1; will-change: auto;
+  height: 100svh; justify-content: flex-start;
+  padding-top: clamp(96px, 14.5svh, 150px); padding-bottom: clamp(24px, 4vh, 36px);
+}
+.staged .hero__inner > * { position: relative; }
+.staged .hero__title {
+  --size: clamp(64px, min(15.5vw, 23.5svh), 236px);
+  z-index: 1; font-size: var(--size); line-height: 0.84; opacity: 0; will-change: transform, opacity;
+}
+.staged .hero__line { animation: none; }
+.staged .hero__suffix {
+  position: absolute; margin: 0; white-space: nowrap;
+  font-size: clamp(11px, calc(var(--size) * 0.075), 15px); animation: none;
+  left: calc(var(--size) * 2.84); top: calc(var(--size) * 0.55);
+}
+.staged .hero__kicker { z-index: 3; opacity: calc(1 - var(--gone, 0)); }
+.staged .hero__sub { z-index: 3; margin-top: auto; margin-bottom: 0; }
+.staged .hero__foot { z-index: 3; top: 0; bottom: auto; height: 100svh; justify-content: flex-end; pointer-events: none; opacity: calc(1 - var(--gone, 0)); }
+.staged .hero__cue { pointer-events: auto; }
+.staged .hero__inner > .hero__sub { opacity: calc(1 - var(--gone, 0)); transform: translateY(calc(var(--gone, 0) * -24px)); animation: none; }
+.staged .hero__kicker { animation: none; }
+.staged .hero__foot > * { animation: none; }
+
+/* The hero stays pinned for the flight, then the page arrives in the same cream. */
+.staged .sheet {
+  margin-top: calc((var(--flight, 1.1) - 0.15) * 100vh); border-radius: 0; box-shadow: none;
+}
+
+/* ---------- Pinned stretch ---------- */
+.staged .ventures { padding: 0; }
+.staged .theatre { height: calc(var(--theatre, 8.35) * 100vh); }
+.staged .theatre__view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--warm-cream); }
+.staged .theatre__view.is-rehearsing { position: fixed; left: 0; right: 0; opacity: 0.004; background: none; pointer-events: none; }
+.staged .theatre__view::after {
+  content: ""; position: absolute; inset: 0; z-index: 9; background: var(--navy-950); pointer-events: none;
+  opacity: calc(var(--away, 0) * 0.55);
+}
+.staged .ventures .section-head {
+  position: absolute; left: 0; right: 0; top: 0; height: 100svh; margin: 0 auto;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+}
+.staged .ventures .section-head h2 { font-size: clamp(56px, 11vw, 168px); line-height: 0.92; }
+
+.staged .chapter {
+  position: absolute; inset: 0; max-width: none; margin: 0; border: 0;
+  height: 100svh; --near: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))); /* words line up with the header */
+  --wide: max(var(--gutter), calc((100vw - 1280px) / 2));
+  padding: calc(var(--header-h) + 12px) var(--wide) 36px var(--near);
+  grid-template-rows: minmax(0, 1fr); gap: clamp(32px, 5vw, 80px);
+  color: var(--warm-cream); visibility: hidden; pointer-events: none;
+}
+@media (min-width: 861px) { .staged .chapter--flip { grid-template-columns: minmax(0, 6.3fr) minmax(0, 5.7fr); gap: clamp(32px, 4vw, 64px); } }
+.staged .chapter--flip { padding-left: var(--wide); padding-right: var(--near); }
+.staged .chapter.is-shown { visibility: visible; }
+.staged .chapter.is-front.on { pointer-events: auto; }
+/* Links stay reachable by keyboard while their world is off stage; focusing one scrolls to it. */
+.staged .chapter .chapter__links { visibility: visible; }
+.staged .chapter--suspect { z-index: 1; }
+.staged .chapter--pint { z-index: 2; }
+.staged .chapter--trivia { z-index: 3; }
+.staged .chapter > * { position: relative; }
+.staged .world__desk, .staged .world__pour { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100vh; }
+.staged .world__desk { image-rendering: pixelated; }
+.staged .chapter--pint::before, .staged .chapter--trivia::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 100vh; opacity: var(--bg, 0);
+}
+.staged .chapter--pint::before {
+  background: radial-gradient(50% 60% at 26% 46%, rgba(194, 120, 74, 0.17) 0%, rgba(18, 14, 12, 0) 70%), radial-gradient(120% 90% at 50% 0%, #2A211C 0%, #120E0C 75%);
+}
+.staged .chapter--trivia::before { background: radial-gradient(90% 80% at 62% 10%, #22307A 0%, #0E1430 78%); }
+
+/* Words */
+.staged .chapter h3 { color: inherit; font-size: clamp(44px, 5.4vw, 76px); line-height: 0.98; }
+.staged .chapter .chapter__no { color: rgba(245, 240, 232, 0.72); }
+.staged .chapter .chapter__no span { color: var(--gold-soft); }
+.staged .chapter .chapter__desc { color: rgba(245, 240, 232, 0.86); }
+.staged .chapter .btn--solid { background: var(--aged-gold); color: var(--navy-950); }
+.staged .chapter .btn--solid:hover { background: #C9A65C; color: var(--navy-950); }
+.staged .chapter .link-arrow { color: var(--cream-200); }
+.staged .chapter .link-arrow:hover { color: #fff; }
+.staged .chapter [data-reveal], .staged .chapter [data-reveal].is-in {
+  opacity: 0; transform: translate3d(0, 36px, 0);
+  transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out); transition-delay: 0s;
+}
+.staged .chapter.on [data-reveal] {
+  opacity: 1; transform: none;
+  transition: opacity 700ms var(--ease-out), transform 1100ms var(--ease-expo);
+  transition-delay: calc(var(--d, 0) * 80ms);
+}
+.staged .chapter .chapter__links:focus-within { opacity: 1; transform: none; }
+
+.staged .scene {
+  aspect-ratio: auto; min-height: 0; height: 100%; padding: 0; overflow: visible;
+  background: none; border-radius: 0; box-shadow: none; transform: none;
+}
+
+/* The Daily Suspect */
+.staged .scene--suspect { display: block; }
+.staged .ds-folder {
+  position: absolute; left: 50%; top: 50%; width: 440px; margin: 0;
+  transform: translate(-50%, -50%) scale(var(--fit, 1)) translate(12%, -170%) rotate(14deg);
+  transition: transform 380ms cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+.staged .on .ds-folder {
+  transform: translate(-50%, -50%) scale(var(--fit, 1)) rotate(-1.2deg);
+  transition: transform 720ms cubic-bezier(0.2, 1.15, 0.36, 1);
+}
+.staged .scene--suspect .ds-log li > span { opacity: 1; transition: none; clip-path: inset(-4px calc((1 - var(--k, 0)) * 100%) -4px 0); }
+.staged .scene--suspect .ds-log li .st { position: relative; transform: scale(2.6) rotate(-9deg); }
+.staged .scene--suspect .ds-log li.on .st { transform: none; transition: opacity 0s, transform 170ms steps(4, end); }
+.staged .ds-log li .st::after { /* pixel dust as the stamp lands */
+  content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; opacity: 0; color: #6B4A2F;
+  box-shadow: -40px -14px 0 0, 38px -16px 0 0, -48px 4px 0 0, 50px 6px 0 0, -30px 18px 0 0, 28px 18px 0 0, 0 -20px 0 0, 6px 22px 0 0;
+}
+.staged .ds-log li.on .st::after { animation: dust 420ms steps(6, end) 170ms; }
+@keyframes dust { from { opacity: 1; transform: scale(0.6); } to { opacity: 0; transform: scale(1.7); } }
+
+/* Proper Drop: the glass itself is drawn by home.js over the empty slot */
+.staged .scene--pint { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 7%; align-items: center; }
+.staged .pint-slot { display: block; position: relative; height: min(100%, 680px); }
+.staged .pint { visibility: hidden; position: absolute; inset: 0; max-height: none; width: 100%; height: 100%; max-width: none; }
+.staged .pd-card { opacity: 0; transform: translate3d(-28px, 0, 0); transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out); }
+.staged .on .pd-card { opacity: 1; transform: none; transition: opacity 700ms var(--ease-out), transform 1100ms var(--ease-expo); }
+.staged .pd-score { font-size: clamp(72px, 9vw, 136px); }
+.staged .pd-word { font-size: clamp(20px, 2.2vw, 30px); }
+
+/* Game Night Trivia */
+.staged .scene--trivia { perspective: 1400px; }
+.staged .tb { max-width: 700px; justify-self: center; align-self: center; }
+.staged .tb__cell, .staged .tb__cat { transform: perspective(700px) rotateX(calc((1 - var(--t)) * -100deg)); }
+.staged .tb .tb__answer { display: flex; }
+.staged .tb .tb__clue { backface-visibility: hidden; }
+.staged .tb.is-open .tb__clue { transform: perspective(1200px) rotateY(0deg); }
+.staged .tb .tb__answer, .staged .tb.is-open .tb__answer { opacity: 0; transform: perspective(1200px) rotateY(180deg); transform-origin: 50% 50%; transition: transform 900ms var(--ease-expo), opacity 0s 200ms; }
+.staged .tb.is-answered .tb__clue:not(.tb__answer) { transform: perspective(1200px) rotateY(-180deg); transform-origin: 50% 50%; transition: transform 900ms var(--ease-expo); }
+.staged .tb.is-answered .tb__answer { opacity: 1; transform: perspective(1200px) rotateY(0deg); transition: transform 900ms var(--ease-expo); }
+.staged .tb__answer .tb__clue-text { font-size: clamp(26px, 4vw, 50px); color: #F3DFA8; text-transform: none; font-style: italic; }
+
+/* ---------- Notes slide over the last world ---------- */
+.staged .notes-home {
+  position: relative; z-index: 2; margin-top: -100vh; min-height: 100vh;
+  background: var(--warm-cream); border-radius: 28px 28px 0 0; box-shadow: 0 -30px 60px rgba(11, 16, 48, 0.3);
+}
+.staged .note-rows li { border-color: transparent; }
+.staged .note-rows li::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: rgba(28, 33, 39, 0.14);
+  transform: scaleX(0); transform-origin: left; transition: transform 1400ms var(--ease-expo); transition-delay: calc(var(--d, 0) * 90ms);
+}
+.staged .note-rows li.is-in::before { transform: none; }
+
+/* ---------- Closer ---------- */
+.staged .closer { min-height: 100vh; display: grid; place-items: center; }
+.staged .closer.has-land { background-image: none; background: linear-gradient(180deg, #161F50 0%, #33396F 60%, #373A67 100%); }
+.staged .closer__land { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.staged .closer__inner { position: relative; }
+
+/* ---------- Header over a world ---------- */
+.staged .site-header .brand, .staged .site-header .site-nav a { transition: color 300ms var(--ease-out); }
+.staged .home .site-header.is-pale .brand { color: var(--club-navy); }
+.staged .home .site-header.is-pale .site-nav a { color: #35404C; }
+
+@media (max-width: 860px) {
+  .staged .chapter, .staged .chapter--flip {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(14px, 2.6svh, 28px); padding-bottom: 22px;
+  }
+  .staged .chapter--flip .chapter__text { order: 0; }
+  .staged .chapter h3 { font-size: clamp(36px, 10.5vw, 64px); margin-bottom: 12px; }
+  .staged .chapter .chapter__no { margin-bottom: 12px; }
+  .staged .chapter .chapter__desc { font-size: 16px; line-height: 1.5; margin-bottom: 16px; }
+  .staged .scene--pint { padding: 0 2%; }
+  .staged .pd-score { font-size: clamp(56px, 17vw, 96px); }
+}
+@media (max-width: 560px) {
+  .staged .hero__inner { padding-top: clamp(84px, 13svh, 130px); }
+  .staged .hero__sub { margin-bottom: 64px; }
+  .staged .hero__foot { justify-content: flex-start; }
+  .staged .notes-home { border-radius: 20px 20px 0 0; }
+}
+@media (max-width: 860px) and (max-height: 640px) { /* small phones: the score matters more than its breakdown */
+  .staged .pd-bars { display: none; }
+  .staged .pd-word { margin-bottom: 0; }
+}
+@media (max-width: 350px) { /* keep the menu on one line, clear of the pinned scenes */
+  .staged .site-nav { flex-wrap: nowrap; }
+  .staged .site-nav a { padding: 12px 5px; font-size: 11px; letter-spacing: 0.02em; }
+}

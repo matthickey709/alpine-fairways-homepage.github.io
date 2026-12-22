@@ -115,8 +115,10 @@
     ticking = false;
     var y = window.scrollY || window.pageYOffset;
 
-    if (header) {
-      header.classList.toggle('is-scrolled', y > 8);
+    var staged = root.classList.contains('staged'); // home.js is running the page
+
+    if (header) header.classList.toggle('is-scrolled', y > 8);
+    if (header && !staged) {
       if (hero) header.classList.toggle('is-solid', y > hero.offsetHeight - header.offsetHeight);
       var mid = header.offsetHeight / 2, dark = false;
       for (var z = 0; z < darkZones.length; z++) {
@@ -126,12 +128,12 @@
       header.classList.toggle('is-dark', dark);
     }
 
-    if (hero && !reduce) {
+    if (hero && !reduce && !staged) {
       var hp = clamp(y / hero.offsetHeight, 0, 1);
       if (hp !== hero._hp) { hero._hp = hp; hero.style.setProperty('--hp', hp.toFixed(4)); }
     }
 
-    if (!reduce) {
+    if (!reduce && !staged) {
       visible.forEach(function (s) {
         var top = s.el.getBoundingClientRect().top;
         var p = clamp((vh * s.start - top) / (vh * (s.start - s.end)), 0, 1);
@@ -147,7 +149,7 @@
   }
 
   // Set every scene's starting state before the first paint.
-  if (!reduce) scenes.forEach(function (s) {
+  if (!reduce && !root.classList.contains('staged')) scenes.forEach(function (s) {
     var top = s.el.getBoundingClientRect().top;
     paintScene(s, Math.round(clamp((vh * s.start - top) / (vh * (s.start - s.end)), 0, 1) * 1000) / 1000);
   });
