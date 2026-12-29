@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-6194876684393813">
   <title>Vite, Firebase, and Vibe-Coding: How Proper Drop Was Built — Alpine Fairways Notes</title>
-  <meta name="description" content="A look at Proper Drop's tech stack (Vite, React, and Firebase) and the AI-assisted workflow that got a Guinness rating app shipped in time for a pub crawl.">
+  <meta name="description" content="How Proper Drop, a Guinness rating app, was built with Vite, React and Firebase in time for a pub crawl.">
   <link rel="canonical" href="https://alpinefairways.ca/notes/proper-drop-tech-stack/">
   <meta property="og:title" content="Vite, Firebase, and Vibe-Coding: How Proper Drop Was Built">
-  <meta property="og:description" content="The architecture and AI-assisted workflow behind Proper Drop.">
+  <meta property="og:description" content="The tools behind Proper Drop, and how it got done in time for the crawl.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://alpinefairways.ca/notes/proper-drop-tech-stack/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -42,22 +42,18 @@
       </header>
 
       <div class="prose">
-        <p>When I set out to build <a href="/proper-drop.html">Proper Drop</a>, the goal was simple: make an app to rate Guinness, and do it fast, because there was a <a href="/notes/proper-drop-guinness-tour/">pub crawl</a> coming up. I didn't want to get bogged down configuring servers or wrestling with outdated frameworks. I wanted to rate pints, not manage infrastructure.</p>
+        <p>I wanted an app to rate Guinness, and I needed it quickly, because there was a <a href="/notes/proper-drop-guinness-tour/">pub crawl</a> coming up. I didn't want to spend that time setting up servers. This is what <a href="/proper-drop.html">Proper Drop</a> was built with.</p>
 
-        <p>Here's a look under the hood at the stack and the AI-assisted workflow that helped ship it quickly.</p>
+        <h2>Vite</h2>
+        <p>The frontend is React with Vite, which I picked over Create React App. Changes show up in the browser right away, which helped when I was adjusting the rating slider and the way the beer foam moves.</p>
 
-        <h2>The speed of Vite</h2>
-        <p>For the frontend, the old-school Create React App was ditched in favour of Vite. Vite uses modern browser features to serve code on demand, which meant we could tweak the rating slider or adjust the "beer foam" physics and see the changes immediately. That speed keeps you in the flow.</p>
+        <h2>Firebase</h2>
+        <p>I didn't want to write my own backend. Google's Firebase covers sign-in, the database (Firestore) and hosting. Firestore also updates in real time, so when someone rates a pint, it shows up on everyone else's feed without any extra code from me.</p>
 
-        <h2>Firebase for everything else</h2>
-        <p>I didn't want to write a custom backend API. I chose Google's Firebase because it gives us authentication, a real-time database (Firestore), and hosting all in one box. The best part is the activity feed. Because Firestore is real-time, when someone rates a pint at a bar downtown, it pops up on everyone else's feed instantly, without us writing a single line of WebSocket code.</p>
+        <h2>Perplexity, Claude, and Gemini</h2>
+        <p>I have a B.Eng in Computer Engineering, but I still leaned on AI tools for a lot of this. Instead of spending hours on the SVG path for a beer glass, I could ask Claude or Gemini to "generate a React component that looks like a pint glass and fills up based on a slider value."</p>
 
-        <h2>Coding with Perplexity, Claude, and Gemini</h2>
-        <p>The beauty of this build wasn't just the stack, it was <em>how</em> everything came together. I'm a computer engineer by training, but I still leaned heavily on AI tools like Perplexity as a force multiplier. Instead of searching for hours to find the perfect SVG path for a beer glass, we could ask models like Anthropic's Claude or Google's Gemini to "generate a React component that looks like a pint glass and fills up based on a slider value."</p>
-
-        <p>This "vibe coding" approach let me prototype complex features, like using the phone's accelerometer to make the digital beer tilt, in minutes rather than days. It turns development into a conversation: we describe the feature, the AI scaffolds the logic, and we refine the UI to match our gold-and-black aesthetic.</p>
-
-        <p>It's a fun way to build software, and it let me ship a polished, production-ready app faster than I could have on my own.</p>
+        <p>The same went for using the phone's accelerometer to make the beer tilt. I'd describe the feature, get a first version back, and fix it up from there. It's a fun way to build software, and the app was done sooner than if I'd written it all myself.</p>
       </div>
     </article>
   </main>

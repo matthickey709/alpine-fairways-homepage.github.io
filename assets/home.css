@@ -92,7 +92,6 @@
 /* Words */
 .staged .chapter h3 { color: inherit; font-size: clamp(44px, 5.4vw, 76px); line-height: 0.98; }
 .staged .chapter .chapter__no { color: rgba(245, 240, 232, 0.72); }
-.staged .chapter .chapter__no span { color: var(--gold-soft); }
 .staged .chapter .chapter__desc { color: rgba(245, 240, 232, 0.86); }
 .staged .chapter .btn--solid { background: var(--aged-gold); color: var(--navy-950); }
 .staged .chapter .btn--solid:hover { background: #C9A65C; color: var(--navy-950); }

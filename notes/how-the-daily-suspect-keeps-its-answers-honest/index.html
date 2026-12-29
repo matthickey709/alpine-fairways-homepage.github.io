@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-6194876684393813">
   <title>How The Daily Suspect keeps its answers honest — Alpine Fairways Notes</title>
-  <meta name="description" content="Why the AI behind The Daily Suspect never knows who the person is, what a fact sheet holds, and what a 3,544-question accuracy test showed.">
+  <meta name="description" content="How The Daily Suspect answered questions at launch, what a fact sheet holds, and what a 3,544-question accuracy test showed.">
   <link rel="canonical" href="https://alpinefairways.ca/notes/how-the-daily-suspect-keeps-its-answers-honest/">
   <meta property="og:title" content="How The Daily Suspect keeps its answers honest">
-  <meta property="og:description" content="Why the AI never sees the name, what goes into a case file, and what we found when we tested 3,544 questions.">
+  <meta property="og:description" content="How the game answered questions at launch, and what we found when we tested 3,544 of them.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://alpinefairways.ca/notes/how-the-daily-suspect-keeps-its-answers-honest/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -42,6 +42,7 @@
       </header>
 
       <div class="prose">
+        <p class="aside">Update, December 29, 2026: this note describes the game at launch, and some of it has changed. Case files now also use the person's Wikipedia article. When the file doesn't settle a question, a second AI that does know who the person is takes another look. It can still only reply with one of the same five labels.</p>
         <p>A game that lets you type any question and gets an AI to answer has two obvious ways to go wrong. The AI can give the answer away, or it can answer wrongly with full confidence. <a href="/the-daily-suspect.html">The Daily Suspect</a> is built around avoiding both.</p>
         <h2>The AI doesn't know who it is</h2>
         <p>The model that answers your questions is given a list of facts about an unnamed person and one question. It is told it knows nothing else. The name, the aliases and any fact that contains part of the name are removed before the list is saved, and an automatic check enforces this. A player can't trick the model into revealing the name because it doesn't have it.</p>

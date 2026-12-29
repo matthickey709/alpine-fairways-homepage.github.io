@@ -42,6 +42,7 @@
       </header>
 
       <div class="prose">
+        <p class="aside">Update, December 29, 2026: this note describes the game at launch, and some of it has changed, including the limits per network. Case files now also use the person's Wikipedia article. When the file doesn't settle a question, a second AI that does know who the person is takes another look. It can still only reply with one of the same five labels.</p>
         <p><a href="/the-daily-suspect.html">The Daily Suspect</a> is a small game with an unusual cost profile. Most browser games cost almost nothing to serve. Here, every typed question can trigger a paid AI call, so cost control had to be part of the design from the start. This is how it fits together.</p>
         <h2>The stack</h2>
         <p>The site is <a href="https://astro.build">Astro</a> with a Preact island for the game itself, written in TypeScript. It runs as a Cloudflare Worker, with Cloudflare D1 (SQLite) as the database and static assets served from the edge. There is no separate server. A single Worker handles page rendering, the JSON API and the scheduled jobs that prepare future cases.</p>
