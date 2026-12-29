@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-6194876684393813">
   <title>How The Daily Suspect keeps its answers honest — Alpine Fairways Notes</title>
-  <meta name="description" content="How The Daily Suspect answered questions at launch, what a fact sheet holds, and what a 3,544-question accuracy test showed.">
+  <meta name="description" content="How The Daily Suspect answers questions, what a fact sheet holds, and what a 3,544-question accuracy test showed.">
   <link rel="canonical" href="https://alpinefairways.ca/notes/how-the-daily-suspect-keeps-its-answers-honest/">
   <meta property="og:title" content="How The Daily Suspect keeps its answers honest">
-  <meta property="og:description" content="How the game answered questions at launch, and what we found when we tested 3,544 of them.">
+  <meta property="og:description" content="How the game answers questions, and what we found when we tested 3,544 of them.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://alpinefairways.ca/notes/how-the-daily-suspect-keeps-its-answers-honest/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -42,30 +42,30 @@
       </header>
 
       <div class="prose">
-        <p class="aside">Update, December 29, 2026: this note describes the game at launch, and some of it has changed. Case files now also use the person's Wikipedia article. When the file doesn't settle a question, a second AI that does know who the person is takes another look. It can still only reply with one of the same five labels.</p>
         <p>A game that lets you type any question and gets an AI to answer has two obvious ways to go wrong. The AI can give the answer away, or it can answer wrongly with full confidence. <a href="/the-daily-suspect.html">The Daily Suspect</a> is built around avoiding both.</p>
-        <h2>The AI doesn't know who it is</h2>
-        <p>The model that answers your questions is given a list of facts about an unnamed person and one question. It is told it knows nothing else. The name, the aliases and any fact that contains part of the name are removed before the list is saved, and an automatic check enforces this. A player can't trick the model into revealing the name because it doesn't have it.</p>
-        <p>The model also can't say anything except one of five labels: yes, no, sometimes, can't tell, or not a yes/no question. Its output is restricted to those values. Anything else is thrown away and treated as "can't tell". The question you type is passed to the model as data to judge, not as instructions, and a test suite throws prompt-injection attempts at it to make sure only labels come back.</p>
+        <h2>The first AI doesn't know who it is</h2>
+        <p>Your question goes first to a model that has a list of facts about an unnamed person, and nothing else. The name, the aliases and any fact that contains part of the name are removed before the list is saved, and an automatic check enforces this. If the facts settle the question, that's your answer.</p>
+        <p>If they don't, a second model takes a look. That one does know who the person is, so it can answer things the list leaves out. Questions about the name itself never get an answer from it, so you can't use it to test a guess.</p>
+        <p>Neither model can reply with anything except a fixed label: yes, no, sometimes, can't tell, or not a yes/no question. Anything else is thrown away and treated as "can't tell". The question you type is passed to them as data to judge, not as instructions, and a test suite throws prompt-injection attempts at the game to make sure only labels come back.</p>
         <h2>Where the facts come from</h2>
-        <p>Each case file is built from Wikidata, the free public database behind Wikipedia. The pipeline reads a fixed list of properties: country, birth and death years, occupations, notable works, awards, teams and similar. It does not read family, health, religion, sexual orientation, ethnicity, political party, or cause and place of death. Because it uses an allowlist, those things can't slip in by accident, and a question about them returns "can't tell".</p>
-        <p>The facts are written by templates, not by a model, so no fact in a file was invented. A person reviews upcoming cases each week, and the data is read again the day before a case goes live in case something important changed.</p>
-        <h2>"No" means the file says no</h2>
-        <p>The key rule is that the model may answer "no" only when the file contradicts the question. If the file is silent, the answer is "can't tell". This avoids a common failure, where a model treats "I don't see it" as "no". Players see a lot of "can't tell" on obscure questions, and it is free up to three times a game, so a thin file doesn't cost you.</p>
+        <p>Each case file is built from Wikidata, the free public database behind Wikipedia, and from the person's Wikipedia article. It covers things like country, birth and death years, occupations, notable works, awards and teams. Religion, sexuality, health and legal trouble are only answered when one of those sources states them. Otherwise you get "can't tell".</p>
+        <p>The Wikidata facts are written by templates. The Wikipedia facts are picked out by a model, and each one has to quote a line that's really in the article or it's dropped. A person reviews upcoming cases each week, and the data is read again the day before a case goes live in case something important changed.</p>
+        <h2>When the file doesn't say</h2>
+        <p>The first model may answer "no" only when the file contradicts the question. This avoids a common failure, where a model treats "I don't see it" as "no". When the file is silent, the question goes to the second model. If that can't give a fair answer either, you get "can't tell", which is free up to three times a game.</p>
         <h2>Numbers are checked by the game</h2>
         <p>We tested the model on dates and found it reads numbers well but compares them badly. For one person born in 1941 it answered "yes" to "born after 1960?". Pure date and age questions are now answered by the game from the dates in the file. For other questions containing digits, the model only copies the two numbers and the relation (greater, less or equal), and the server does the comparison.</p>
         <p>We also tried a larger model for these questions. It got them right, but at a much higher price per call, so we kept the small one and fixed the process instead.</p>
         <h2>What the test showed</h2>
-        <p>The repo contains an accuracy harness that builds real fact sheets for 14 well-known people, generates known-answer questions from each sheet and runs them against the live model. The latest run used 3,544 questions.</p>
+        <p>The repo contains an accuracy harness that builds real fact sheets for 14 well-known people, generates known-answer questions from each sheet and runs them against the live model. The run described here was in November 2026, used 3,544 questions, and covers only the first model.</p>
         <ul>
           <li>The model alone gave the ideal label 88.5% of the time and an acceptable label 99.2% of the time. The gap is mostly questions the file doesn't cover, where "no" and "can't tell" are both reasonable.</li>
           <li>With the game's date and number checks in front of the model, every answer in this test was acceptable.</li>
           <li>All 112 prompt-injection questions and all 56 questions that try to get the name out returned acceptable answers.</li>
           <li>Median response time was 679 ms. The slowest was about 3.1 seconds. Each call costs a small fraction of a cent.</li>
         </ul>
-        <p>Two caveats. The questions are generated from the same fact sheets, so this measures how faithfully the model reads a sheet, not how real players will phrase things. And the model alone still got 28 of 3,544 answers outside the acceptable set; those are the date and number questions the game now handles itself.</p>
+        <p>Two caveats. The questions are generated from the same fact sheets, so this measures how faithfully the model reads a sheet, not how real players will phrase things. And the model alone still got 28 of 3,544 answers outside the acceptable set; those are the date and number questions the game handles itself.</p>
         <h2>What can still go wrong</h2>
-        <p>A fact sheet can be thin or wrong if Wikidata is. People in the news can change between when a case is built and when it opens. The pipeline's re-check and the weekly human review are there for that, but they don't make it impossible. If you spot a wrong answer, the <a href="/contact/">contact page</a> is the way to tell us.</p>
+        <p>A fact sheet can be thin or wrong if its sources are, and the second model can be wrong about someone too. People in the news can change between when a case is built and when it opens. The pipeline's re-check and the weekly human review are there for that, but they don't make it impossible. If you spot a wrong answer, the <a href="/contact/">contact page</a> is the way to tell us.</p>
       </div>
     </article>
   </main>
